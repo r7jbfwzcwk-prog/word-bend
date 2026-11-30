@@ -6,7 +6,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Word Bend', {
     body: d.body || "Don't forget today's Word Bend!",
-    icon: 'icon-192.png?v=2', badge: 'icon-192.png?v=2', tag: d.tag || 'word-bend',
+    icon: 'icon-192-xmas.png', badge: 'icon-192-xmas.png', tag: d.tag || 'word-bend',
     data: { url: d.url || self.registration.scope }
   }));
 });
