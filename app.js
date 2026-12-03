@@ -108,7 +108,19 @@ function laterTourneyAnnounce(){closeModals();if(!maybeShowPoke())openModal('end
 
 function setBonusUI(on){
   document.body.classList.toggle('xmas-bonus',on);
-  const b=$('#bonus-banner');if(b)b.hidden=!on;
+  const b=$('#bonus-banner');
+  if(b){
+    if(on){b.hidden=false;b.classList.remove('bonus-entry');}
+    else if(!b.classList.contains('bonus-entry'))b.hidden=true;
+  }
+}
+function bonusOverlayOpen(){return [...document.querySelectorAll('.overlay')].some(o=>!o.hidden);}
+function setBonusEntry(available){
+  const b=$('#bonus-banner');
+  if(!b)return;
+  if(bonusPlay){b.classList.remove('bonus-entry');b.hidden=false;return;}
+  b.classList.toggle('bonus-entry',!!available);
+  b.hidden=!available;
 }
 
 async function fetchBonusStatus(){
@@ -223,15 +235,23 @@ function leaveBonusToRegular(){
   setBonusUI(false);
 }
 
+function clearStaleBonusLocal(st){
+  if(!st||st.status!=='ok'||st.played||st.in_progress)return;
+  const local=load(bonusKey(),null);
+  if(local){
+    try{localStorage.removeItem(LS+bonusKey());}catch(e){}
+  }
+}
 async function maybeOfferBonus(){
   if(!bonusSeason())return false;
   const st=await fetchBonusStatus();
-  if(!st||st.status!=='ok')return false;
+  if(!st||st.status!=='ok'){setBonusEntry(false);return false;}
   bonusMeta={year:st.year,day:st.day};
+  clearStaleBonusLocal(st);
+  setBonusEntry(!st.played && state.status!=='playing');
   if(st.played){renderBonusEnd();return false;}
   if(st.in_progress){await enterBonus(true);return true;}
   const local=load(bonusKey(),null);
-  if(local&&local.status&&local.status!=='playing'){renderBonusEnd();return false;}
   if(local&&local.status==='playing'){await enterBonus(true);return true;}
   openModal('bonus');return true;
 }
@@ -268,13 +288,16 @@ async function loadBonusBoard(){
 }
 
 async function resumeBonusIfNeeded(){
-  if(!bonusSeason()||state.status==='playing')return;
+  if(!bonusSeason()||state.status==='playing'){setBonusEntry(false);return;}
   const st=await fetchBonusStatus();
-  if(!st||st.status!=='ok')return;
+  if(!st||st.status!=='ok'){setBonusEntry(false);return;}
   bonusMeta={year:st.year,day:st.day};
+  clearStaleBonusLocal(st);
+  setBonusEntry(!st.played);
   if(st.in_progress){await enterBonus(true);return;}
   const local=load(bonusKey(),null);
-  if(local&&local.status==='playing')await enterBonus(true);
+  if(local&&local.status==='playing'){await enterBonus(true);return;}
+  if(!st.played && !bonusOverlayOpen())await maybeOfferBonus();
 }
 
 
@@ -825,17 +848,25 @@ const dayDate=n=>new Date(2026,10,13+n-1).toLocaleDateString('en-AU',{weekday:'s
 async function openDay(n){openModal('day');
   $('#day-h').textContent='Puzzle #'+n;$('#day-date').textContent=dayDate(n)+' · fewest guesses, then earliest finish';
   const ans=answerFor(n);$('#day-ans').innerHTML=[...ans].map(ch=>`<div class="tile" data-state="correct">${ch}</div>`).join('');
-  const st=$('#day-start'),list=$('#day-list');st.textContent='';list.innerHTML='<div class="board-empty">Loading…</div>';
+  const st=$('#day-start'),list=$('#day-list'),dayBonus=$('#day-bonus');st.textContent='';list.innerHTML='<div class="board-empty">Loading…</div>';
+  if(dayBonus)dayBonus.hidden=true;
+  const offerBonusCta=(async()=>{
+    if(n!==puzzleNo||state.status==='playing'||!bonusSeason()||!dayBonus)return;
+    try{const b=await fetchBonusStatus();
+      if(b&&b.status==='ok'&&!b.played){bonusMeta={year:b.year,day:b.day};dayBonus.hidden=false;setBonusEntry(true);}
+    }catch(e){}
+  })();
   try{const [d,rows]=await Promise.all([rpc('get_day_start',{p_puzzle:n}),rpc('get_today_board',{p_puzzle:n,p_limit:100})]);
     if(d.start_status==='chosen')st.innerHTML=`Starting word <b>${esc(d.start_word.toUpperCase())}</b> chosen by <b>@${esc(d.start_by)}</b>`;
     else if(d.start_status==='skipped'){const prev=d.prev_word||(n-1>=2?fallbackWord(n-1,null):null);st.innerHTML=`Random starting word <b>${fallbackWord(n,prev).toUpperCase()}</b> (@${esc(d.start_by)} skipped)`;}
     else st.textContent=n<2?'No starting word this day':'';
     let live=[];if(n>=puzzleNo&&state.status!=='playing'){try{live=await rpc('get_live_board',{p_viewer:deviceId,p_puzzle:n});}catch(e){}}
     if(n===puzzleNo){if(!rotTried)await loadRot();await refreshOnline();}
-    if(!rows.length&&!live.length){list.innerHTML='<div class="board-empty">Nobody played this day</div>';return;}
+    if(!rows.length&&!live.length){list.innerHTML='<div class="board-empty">Nobody played this day</div>';await offerBonusCta;return;}
     const me=(username||'').toLowerCase();
     list.innerHTML=(live.length?'<div class="live-h"><span class="live-dot"></span>Playing now · tap to watch</div>'+live.map(r=>`<div class="brow"><div class="rk">•</div><div class="nm">${avatarHTML(r.username,r.avatar_url)}${nameHTML(r.username,true)}</div><div class="vl">${r.guesses}/6…</div></div>`).join('')+(rows.length?'<div class="live-h">Finished</div>':''):'')+rows.map(r=>`<div class="brow${r.username.toLowerCase()===me?' me':''}"><div class="rk">${r.rank}</div><div class="nm">${avatarHTML(r.username,r.avatar_url)}${nameHTML(r.username,true)}${r.hard_mode?'<span class="hm">★</span>':''}</div><div class="vl">${r.won?r.guesses:'X'}/6${bonusMark(r.bonus_pts)}</div></div>`).join('');
   }catch(e){list.innerHTML='<div class="board-empty">Couldn’t load this day. Check your connection.</div>';}
+  await offerBonusCta;
 }
 $('#day-list').addEventListener('click',e=>{const b=e.target.closest('.pname');const n=Number(($('#day-h').textContent.match(/\d+/)||[0])[0]);if(b&&n)viewPlayer(b.dataset.user,n,'day');});
 
@@ -899,12 +930,18 @@ applySettings();restore();renderUser();sizeBoard();showTourneyTabs();
   if(play)play.onclick=()=>enterBonus(false);
   if(later)later.onclick=()=>{closeModals();if(isMyPendingPick())openNominate();else if(!maybeShowPoke())openModal('end');};
   if(endBtn)endBtn.onclick=()=>enterBonus(false);
+  const dayPlay=$('#day-bonus-play');if(dayPlay)dayPlay.onclick=()=>{closeModals();enterBonus(false);};
+  const banner=$('#bonus-banner');
+  if(banner){const go=()=>{if(bonusPlay||state.status==='playing')return;if(banner.classList.contains('bonus-entry'))enterBonus(false);};
+    banner.addEventListener('click',go);banner.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});}
   const mb=$('#modal-bonus');if(mb)mb.addEventListener('click',e=>{if(e.target===mb||e.target.closest('.close')){if(later)later.click();}});
   const tp=$('#tourney-play'),tl=$('#tourney-later'),mt=$('#modal-tourney');
   if(tp)tp.onclick=()=>enterBonus(false);
   if(tl)tl.onclick=laterTourneyAnnounce;
   if(mt)mt.addEventListener('click',e=>{if(e.target===mt||e.target.closest('.close'))laterTourneyAnnounce();});})();
 resumeBonusIfNeeded();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeBonusIfNeeded();});
+window.addEventListener('focus',()=>resumeBonusIfNeeded());
 // ---------- welcome + calendar ----------
 (function(){const words=['WORD','BEND'],cols=[['g','a','y','g'],['y','g','a','g']];let k=0;
   words.forEach((w,ri)=>{const row=document.createElement('div');row.className='wl-row';
