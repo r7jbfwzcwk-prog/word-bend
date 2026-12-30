@@ -650,7 +650,7 @@ function fallbackWord(n,avoid){const r=seeded(n);for(let i=0;i<100;i++){const w=
 function prevEffective(n){if(n-1<2)return null;return rot&&rot.prev_word?rot.prev_word:fallbackWord(n-1,null);}
 function effectiveStart(){if(!rot||rot.status!=='ok'||puzzleNo<2)return null;
   if(rot.start_status==='chosen')return rot.start_word;
-  if(rot.start_status==='skipped')return fallbackWord(puzzleNo,prevEffective(puzzleNo));return null;}
+  if(rot.start_status==='skipped')return rot.start_word||fallbackWord(puzzleNo,prevEffective(puzzleNo));return null;}
 const startPending=()=>puzzleNo>=2&&!rotTried&&state.guesses.length===0;
 function applyStart(){
   const w=effectiveStart();
@@ -1012,7 +1012,7 @@ async function openDay(n){openModal('day');
   })();
   try{const [d,rows]=await Promise.all([rpc('get_day_start',{p_puzzle:n}),rpc('get_today_board',{p_puzzle:n,p_limit:100,p_device:deviceId})]);
     if(d.start_status==='chosen')st.innerHTML=`Starting word <b>${esc(d.start_word.toUpperCase())}</b> chosen by <b>@${esc(d.start_by)}</b>`;
-    else if(d.start_status==='skipped'){const prev=d.prev_word||(n-1>=2?fallbackWord(n-1,null):null);st.innerHTML=`Random starting word <b>${fallbackWord(n,prev).toUpperCase()}</b> (@${esc(d.start_by)} skipped)`;}
+    else if(d.start_status==='skipped'){const prev=d.prev_word||(n-1>=2?fallbackWord(n-1,null):null);st.innerHTML=`Random starting word <b>${(d.start_word||fallbackWord(n,prev)).toUpperCase()}</b> (@${esc(d.start_by)} skipped)`;}
     else st.textContent=n<2?'No starting word this day':'';
     let live=[];if(n>=puzzleNo&&state.status!=='playing'){try{live=await rpc('get_live_board',{p_viewer:deviceId,p_puzzle:n});}catch(e){}}
     if(n===puzzleNo){if(!rotTried)await loadRot();await refreshOnline();}
