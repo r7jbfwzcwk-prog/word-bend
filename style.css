@@ -494,3 +494,124 @@ body.xmas .tabs .tab-tourney.active,body.xmas .end-tabs .end-tab-tourney.active{
   #modal-tourney .tourney-snow{display:none}
 }
 
+
+/* ---- Around the World Tournament ---- */
+:root{--country-p:#1d4ed8;--country-s:#f59e0b}
+body.world-bonus{
+  --country-glow:color-mix(in srgb,var(--country-p) 18%,transparent);
+}
+body.world-bonus header{
+  border-bottom:2px solid var(--country-p);
+  box-shadow:0 2px 0 var(--country-s);
+}
+body.world-bonus #board-container{
+  padding:8px 8px 10px;
+  border:2px solid var(--country-p);
+  border-radius:14px;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--country-s) 65%,transparent), 0 8px 24px rgba(0,0,0,.22);
+  background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--country-p) 14%,var(--bg)),var(--bg) 72%);
+}
+body.world-tourney .bonus-banner{
+  background:linear-gradient(135deg,var(--country-p) 0%,color-mix(in srgb,var(--country-p) 72%,#0f172a) 100%);
+  border:2px solid var(--country-s);
+  box-shadow:0 3px 12px color-mix(in srgb,var(--country-p) 35%,rgba(0,0,0,.25));
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  border-radius:14px;
+  font-size:19px;
+  padding:10px 14px 11px;
+}
+body.world-tourney .bonus-banner:before,
+body.world-tourney .bonus-banner:after{display:none}
+body.world-tourney .bonus-banner-sub{
+  text-shadow:0 1px 2px rgba(0,0,0,.4);
+  opacity:.96;
+}
+body.world-bonus .bonus-banner,
+body.world-tourney .bonus-banner.bonus-entry{display:block}
+
+body.world-tourney .results-lock-card{
+  border:2px solid var(--country-p);
+  background:var(--header);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--country-s) 55%,transparent), 0 8px 24px rgba(0,0,0,.24);
+}
+body.world-tourney .results-lock-play,
+body.world-tourney #end-bonus-play,
+body.world-tourney #day-bonus-play,
+body.world-tourney #bonus-play,
+body.world-tourney #tourney-play{
+  background:linear-gradient(135deg,var(--country-p),color-mix(in srgb,var(--country-p) 78%,#0f172a));
+  color:#fff;
+  border:2px solid var(--country-s);
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+body.world-tourney .end-bonus-hint{
+  color:var(--country-s);
+}
+body.world-tourney:not(.dark) .end-bonus-hint{
+  color:var(--country-p);
+}
+body.world-tourney #modal-bonus .modal{
+  border:2px solid var(--country-p);
+  background:var(--header);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--country-s) 65%,transparent), 0 12px 36px rgba(0,0,0,.4);
+}
+body.world-tourney #modal-bonus h2{
+  color:var(--text);
+  text-shadow:none;
+}
+body.world-tourney #modal-bonus .btn-ghost{
+  border-color:var(--country-p);
+}
+body.world-tourney #modal-tourney .modal{
+  border:2px solid var(--country-p);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--country-p) 28%,#0f172a),#0f172a 72%);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--country-s) 70%,transparent), 0 12px 36px rgba(0,0,0,.45);
+}
+body.world-tourney #modal-tourney h2{
+  color:#f8fafc;
+  text-shadow:0 2px 6px rgba(0,0,0,.4);
+}
+body.world-tourney #modal-tourney .tourney-crown{
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.35));
+}
+body.world-tourney #modal-tourney .btn-ghost{
+  border-color:var(--country-s);
+}
+body.world-tourney .tabs .tab-tourney,
+body.world-tourney .end-tabs .end-tab-tourney{
+  border:1.5px solid var(--country-p);
+  background:color-mix(in srgb,var(--country-p) 14%,transparent);
+}
+body.world-tourney .tabs .tab-tourney.active,
+body.world-tourney .end-tabs .end-tab-tourney.active{
+  background:linear-gradient(135deg,var(--country-p),color-mix(in srgb,var(--country-p) 76%,#0f172a));
+  color:#fff;
+  border-color:var(--country-s);
+  text-shadow:0 1px 1px rgba(0,0,0,.35);
+}
+.tourney-stop-pill{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:0 0 10px;padding:8px 12px;border-radius:12px;
+  font-size:13px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,var(--country-p),color-mix(in srgb,var(--country-p) 74%,#0f172a));
+  border:1.5px solid var(--country-s);
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.bonus-tag{
+  color:#0f172a;
+  background:#f8fafc;
+  border:1.5px solid var(--country-p);
+}
+body.dark .bonus-tag{
+  color:#f8fafc;
+  background:color-mix(in srgb,var(--country-p) 26%,#1e293b);
+  border-color:var(--country-s);
+}
+.brow.me .bonus-tag{
+  background:rgba(255,255,255,.92);
+  color:#0f172a;
+  border-color:var(--country-s);
+}
+.world-champ{
+  background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--country-p) 55%,#0f172a) 0%,#0b1120 72%);
+}

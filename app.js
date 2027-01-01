@@ -54,49 +54,58 @@ function hardModeError(guess){
 // ---------- DOM ----------
 const $=s=>document.querySelector(s);
 
-function xmasOn(){const q=(qs.get('xmas')||'').toLowerCase();if(q==='1'||q==='true'||q==='yes')return true;if(q==='0'||q==='false'||q==='no')return false;
-  const t=(qs.get('tourney')||'').toLowerCase();if(t==='1'||t==='true'||t==='yes')return true;
+function brisbaneYMD(){
   const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Brisbane',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const g=t=>+p.find(x=>x.type===t).value;return g('month')===12&&g('day')>=1&&g('day')<=25;}
-function applyXmas(){
-  const on=xmasOn();document.body.classList.toggle('xmas',on);
-  const title=$('.title-wrap .title')||$('header .title');
-  if(title){const wrap=title.querySelector('.xmas-letter');
-    if(on&&!wrap){const node=[...title.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
-      if(node){const t=node.textContent,i=t.search(/\S/);if(i>=0){const s=document.createElement('span');s.className='xmas-letter';s.innerHTML='<svg class="xmas-hat" viewBox="0 0 32 28" aria-hidden="true"><ellipse cx="13" cy="25.5" rx="11" ry="2.2" fill="rgba(0,0,0,.25)"/><path d="M7 20.5 L15 21.5 C17 11 23 5.5 28.5 3.5 C21 8.5 18 14.5 17 21.5 Z" fill="#e22733"/><path d="M16.5 21.5 C21 12 25 6 28.5 3.5 C24 8 20 15 18 21.5 Z" fill="#c41e2e"/><circle cx="28.2" cy="4.8" r="4.2" fill="#fff" stroke="#d0d0d0" stroke-width=".7"/><ellipse cx="13" cy="22.4" rx="11.2" ry="4.4" fill="#fff" stroke="#d8d8d8" stroke-width=".55"/></svg>';s.appendChild(document.createTextNode(t.charAt(i)));node.textContent=t.slice(0,i)+t.slice(i+1);title.insertBefore(s,node);}}}
-    if(!on&&wrap){title.insertBefore(document.createTextNode(wrap.textContent),wrap);wrap.remove();}}
-  if(on){const cols=['#e23d3d','#f0d24c','#3fa86a','#f4f4f4','#d45b2a'];
-    document.querySelectorAll('.xmas-bar').forEach(el=>{if(el.dataset.ready)return;el.dataset.ready='1';
-      let h='<span class="xmas-wire"></span><span class="xmas-holly xmas-holly-l"></span><span class="xmas-holly xmas-holly-c"></span><span class="xmas-holly xmas-holly-r"></span>';
-      for(let i=0;i<20;i++)h+=`<span class="xmas-bulb" style="--i:${i};--c:${cols[i%cols.length]}"></span>`;el.innerHTML=h;});
-    if(!window.matchMedia||!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-      document.querySelectorAll('.xmas-snow').forEach(snow=>{if(snow.dataset.ready)return;snow.dataset.ready='1';let h='';
-        for(let i=0;i<48;i++){const size=2.5+(i%5);
-          h+=`<span class="xmas-flake" style="left:${(i*7.3+(i*13)%17)+.5}%;--dur:${8+(i*5)%10}s;--delay:${-((i*1.07)%12)}s;width:${size}px;height:${size}px;opacity:${.22+.1*(i%5)}"></span>`;}
-        snow.innerHTML=h;});}}
+  const g=t=>+p.find(x=>x.type===t).value;return {y:g('year'),m:g('month'),d:g('day')};
 }
-applyXmas();
-
+function xmasOn(){return false;}
 function bonusPreview(){const b=(qs.get('bonus')||'').toLowerCase();if(b==='1'||b==='true'||b==='yes')return true;const t=(qs.get('tourney')||'').toLowerCase();return t==='1'||t==='true'||t==='yes';}
 function bonusForcedOff(){const b=(qs.get('bonus')||'').toLowerCase();return b==='0'||b==='false'||b==='no';}
-function inXmasWindow(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Brisbane',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const g=t=>+p.find(x=>x.type===t).value;return g('month')===12&&g('day')>=1&&g('day')<=25;}
-function bonusSeason(){if(bonusForcedOff()||!xmasOn())return false;return inXmasWindow()||bonusPreview();}
+function inWorldWindow(){const {y,m,d}=brisbaneYMD();return y===2027&&m===1&&d>=2&&d<=21;}
+function inWorldTourneyTabs(){const {y,m,d}=brisbaneYMD();return y===2027&&m===1&&d>=2&&d<=25;}
+function bonusSeason(){if(bonusForcedOff())return false;return inWorldWindow()||bonusPreview();}
 let bonusAnswer=null,bonusMeta=null,bonusBusy=false;
-function bonusKey(){const y=bonusMeta&&bonusMeta.year,d=bonusMeta&&bonusMeta.day;return y&&d?'bonus:'+y+'-'+d:'bonus';}
+function bonusKey(){const y=bonusMeta&&bonusMeta.year,d=bonusMeta&&bonusMeta.day;return y&&d?'worldbonus:'+y+'-'+d:'worldbonus';}
+
+function countryLabel(){
+  if(!bonusMeta||!bonusMeta.country)return 'Around the World';
+  return `${bonusMeta.flag||''} ${bonusMeta.country}`.trim();
+}
+function applyCountryTheme(meta){
+  if(meta&&meta.country){
+    bonusMeta={year:meta.year,day:meta.day,total_days:meta.total_days||20,country:meta.country,flag:meta.flag||'🌍',color_primary:meta.color_primary||'#1d4ed8',color_secondary:meta.color_secondary||'#f59e0b'};
+  }
+  const on=tourneyOn();
+  document.body.classList.toggle('world-tourney',on);
+  if(bonusMeta&&bonusMeta.color_primary){
+    document.documentElement.style.setProperty('--country-p',bonusMeta.color_primary);
+    document.documentElement.style.setProperty('--country-s',bonusMeta.color_secondary||'#f59e0b');
+  }
+  const dayTxt=bonusMeta&&bonusMeta.day?`Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${countryLabel()}`:'🌍 Around the World';
+  const bt=$('#bonus-banner-title'),bs=$('#bonus-banner-sub'),b=$('#bonus-banner');
+  if(bt)bt.textContent=dayTxt;
+  if(bs)bs.textContent=bonusMeta&&bonusMeta.country?`Guess a 5-letter word associated with ${bonusMeta.country}`:'Daily country bonus word';
+  if(b)b.setAttribute('aria-label',`Play ${dayTxt} Bonus Round`);
+  const bh=$('#bonus-h'),bc=$('#bonus-copy');
+  if(bh)bh.textContent=bonusMeta&&bonusMeta.country?`${countryLabel()} Bonus Round`:'🌍 Around the World Bonus';
+  if(bc&&bonusMeta&&bonusMeta.country)bc.textContent=`Day ${bonusMeta.day} of ${bonusMeta.total_days||20} of the Around the World Tournament! Guess a 5-letter English word associated with ${bonusMeta.country} — same rules, and bonus wins earn tournament points without touching your daily streak.`;
+  const ebtn=$('#end-bonus-play'),ehint=$('#end-bonus-hint'),dbtn=$('#day-bonus-play'),dhint=$('#day-bonus-hint');
+  if(ebtn)ebtn.textContent=bonusMeta&&bonusMeta.country?`Play ${dayTxt}`:'🌍 Around the World Bonus';
+  if(ehint&&bonusMeta&&bonusMeta.country)ehint.textContent=`🌍 Guess a 5-letter word associated with ${bonusMeta.country}`;
+  if(dbtn)dbtn.textContent=bonusMeta&&bonusMeta.country?`Play ${dayTxt}`:'🌍 Around the World Bonus';
+  if(dhint&&bonusMeta&&bonusMeta.country)dhint.textContent=`🌍 Guess a 5-letter word associated with ${bonusMeta.country}`;
+  paintResultsLocks();
+}
+document.body.classList.toggle('world-tourney',bonusSeason()||inWorldTourneyTabs());
 
 function tourneyPreview(){const q=(qs.get('tourney')||'').toLowerCase();return q==='1'||q==='true'||q==='yes';}
-function tourneyAnnounceWindow(){return tourneyPreview()||inXmasWindow();}
-function fillTourneySnow(){const box=document.querySelector('#modal-tourney .tourney-snow');if(!box||box.dataset.ready)return;box.dataset.ready='1';
-  const cols=['#ffffff','#ffe9e9','#f5d76e','#e8f8ee'];let h='';
-  for(let i=0;i<28;i++)h+=`<i style="left:${Math.random()*100}%;animation-duration:${3.2+Math.random()*3.2}s;animation-delay:${-Math.random()*5}s;width:${3+Math.random()*5}px;height:${3+Math.random()*5}px;background:${cols[i%cols.length]};opacity:${.45+Math.random()*.5}"></i>`;
-  box.innerHTML=h;}
+function tourneyAnnounceWindow(){return tourneyPreview()||inWorldWindow();}
 function offerTourneyAnnounce(){
   if(!tourneyAnnounceWindow())return false;
   if(state.puzzle!==puzzleNo)return false;
-  if(!tourneyPreview()&&load('tourneyAnnounceSeen',false))return false;
-  fillTourneySnow();openModal('tourney');
-  if(!tourneyPreview())save('tourneyAnnounceSeen',true);
+  if(!tourneyPreview()&&load('worldTourneyAnnounceSeen',false))return false;
+  openModal('tourney');
+  if(!tourneyPreview())save('worldTourneyAnnounceSeen',true);
   return true;}
 async function continueAfterDaily(){
   if(state.status==='playing')return;
@@ -107,7 +116,7 @@ async function continueAfterDaily(){
 function laterTourneyAnnounce(){closeModals();if(!maybeShowPoke())openModal('end');}
 
 function setBonusUI(on){
-  document.body.classList.toggle('xmas-bonus',on);
+  document.body.classList.toggle('world-bonus',on);
   const b=$('#bonus-banner');
   if(b){
     if(on){b.hidden=false;b.classList.remove('bonus-entry');}
@@ -151,7 +160,7 @@ async function enterBonus(resume){
   if(bonusPlay)return;
   const st=await fetchBonusStatus();
   if(!st||st.status!=='ok'){toast('Bonus round isn’t available right now',1800);return false;}
-  bonusMeta={year:st.year,day:st.day};
+  applyCountryTheme(st);
   if(st.played){bonusAnswer=st.answer||null;return 'played';}
   closeModals();
   const saved=load(bonusKey(),null);
@@ -248,7 +257,7 @@ async function maybeOfferBonus(){
   if(!bonusSeason())return false;
   const st=await fetchBonusStatus();
   if(!st||st.status!=='ok'){setBonusEntry(false);return false;}
-  bonusMeta={year:st.year,day:st.day};
+  applyCountryTheme(st);
   clearStaleBonusLocal(st);
   setBonusEntry(!st.played && state.status!=='playing');
   if(st.played){renderBonusEnd();return false;}
@@ -265,7 +274,7 @@ function renderBonusEnd(){
   box.hidden=false;
   const local=load(bonusKey(),null);
   const done=local&&local.status&&local.status!=='playing';
-  if(btn){btn.hidden=!!done;btn.textContent='Christmas Bonus Round !!';}
+  if(btn){btn.hidden=!!done;btn.textContent=bonusMeta&&bonusMeta.country?`Play Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${countryLabel()}`:'🌍 Around the World Bonus';}
   const hint=$('#end-bonus-hint');if(hint)hint.hidden=!!done;
   if(boardEl){
     if(done){
@@ -293,7 +302,7 @@ async function resumeBonusIfNeeded(){
   if(!bonusSeason()||state.status==='playing'){setBonusEntry(false);return;}
   const st=await fetchBonusStatus();
   if(!st||st.status!=='ok'){setBonusEntry(false);return;}
-  bonusMeta={year:st.year,day:st.day};
+  applyCountryTheme(st);
   clearStaleBonusLocal(st);
   setBonusEntry(!st.played);
   if(st.in_progress){await enterBonus(true);return;}
@@ -309,7 +318,7 @@ async function refreshTodayUnlock(){
   paintResultsLocks();
   return todayUnlocked;
 }
-function lockCopy(){return state.status==='playing'?'Finish today’s puzzle to unlock today’s results 🎄':'Finish the Christmas Bonus Round to unlock today’s results 🎄';}
+function lockCopy(){return state.status==='playing'?'Finish today’s puzzle to unlock today’s results 🌍':`Finish today’s ${bonusMeta&&bonusMeta.country?countryLabel():'Around the World'} Bonus Round to unlock today’s results 🌍`;}
 function lockBtnLabel(){return state.status==='playing'?'Play today’s puzzle':'Play the Bonus Round';}
 function playToUnlock(){closeModals();if(state.status==='playing'){openGame();return;}enterBonus(false);}
 function paintResultsLocks(){
@@ -329,18 +338,17 @@ function paintResultsLocks(){
 
 
 
-function tourneyOn(){if(xmasOn()||(typeof bonusSeason==='function'&&bonusSeason()))return true;
-  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Brisbane',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-  const g=t=>+p.find(x=>x.type===t).value;return g('month')===12&&g('day')>=1&&g('day')<=28;}
+function tourneyOn(){return (typeof bonusSeason==='function'&&bonusSeason())||inWorldTourneyTabs()||tourneyPreview();}
 function champPreview(){const q=(qs.get('champion')||'').toLowerCase();return q==='1'||q==='true'||q==='yes';}
 function showTourneyTabs(){const on=tourneyOn();
   document.querySelectorAll('#tab-tourney,#end-tab-tourney').forEach(el=>{if(!el)return;el.hidden=!on;el.classList.add('tab-tourney');});}
 function bonusMark(pts){pts=+pts||0;if(pts<=0)return '';
-  return `<span class="bonus-tag" title="Includes Christmas bonus points"><span class="cane" aria-hidden="true">🍭</span>+${pts} bonus</span>`;}
+  return `<span class="bonus-tag" title="Includes bonus tournament points"><span class="cane" aria-hidden="true">🌍</span>+${pts} bonus</span>`;}
 function tournamentHTML(rows){const me=(username||'').toLowerCase();
-  if(!rows.length)return '<div class="board-empty">No tournament points yet. Win a Christmas bonus round to get on the board.</div>';
-  return rows.map(r=>{const mine=r.username&&r.username.toLowerCase()===me;
-    return `<div class="brow${mine?' me':''}"><div class="rk">${r.rank}</div><div class="nm">${avatarHTML(r.username,r.avatar_url,20)}${nameHTML(r.username,false)}</div><div class="vl">${r.points} pts<span class="bonus-tag"><span class="cane" aria-hidden="true">🍭</span>bonus</span><small>${r.wins} bonus ${r.wins===1?'win':'wins'} · ${r.played} played</small></div></div>`;}).join('');}
+  const stop=bonusMeta&&bonusMeta.country?`<div class="tourney-stop-pill">Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${esc(countryLabel())}</div>`:'';
+  if(!rows.length)return stop+'<div class="board-empty">No tournament points yet. Win an Around the World bonus round to get on the board.</div>';
+  return stop+rows.map(r=>{const mine=r.username&&r.username.toLowerCase()===me;
+    return `<div class="brow${mine?' me':''}"><div class="rk">${r.rank}</div><div class="nm">${avatarHTML(r.username,r.avatar_url,20)}${nameHTML(r.username,false)}</div><div class="vl">${r.points} pts<span class="bonus-tag"><span class="cane" aria-hidden="true">🌍</span>bonus</span><small>${r.wins} bonus ${r.wins===1?'win':'wins'} · ${r.played} played</small></div></div>`;}).join('');}
 
 async function maybeChampion(){
   if(!champPreview()&&!tourneyOn())return;
@@ -348,8 +356,8 @@ async function maybeChampion(){
     const r=await rpc('get_tournament_champion',{p_preview:champPreview()});
     if(!r||r.status!=='show'||!Array.isArray(r.champions)||!r.champions.length)return;
     const tied=!!r.tied||r.champions.length>1;
-    $('#champ-title').textContent=tied?'Christmas Tournament Champions':'Christmas Tournament Champion';
-    $('#champ-for').textContent=tied?'Joint winners of the 1–25 December bonus tournament':'Winner of the 1–25 December bonus tournament';
+    $('#champ-title').textContent=tied?'Around the World Champions':'Around the World Champion';
+    $('#champ-for').textContent=tied?'Joint winners of the 2–21 January Around the World tournament':'Winner of the 2–21 January Around the World tournament';
     $('#champ-score').textContent=r.points+' pt'+(r.points===1?'':'s');
     const av=$('#champ-avs');av.innerHTML='';
     const names=$('#champ-names');names.innerHTML='';
@@ -357,10 +365,11 @@ async function maybeChampion(){
       av.innerHTML+=`<span class="win-av">${avatarHTML(c.username,c.avatar_url,tied?72:120)}</span>`;
       const d=document.createElement('div');d.className='champ-one';d.textContent='@'+c.username;names.appendChild(d);
     });
-    const cf=$('#champ-confetti');if(cf){cf.innerHTML='';const cols=['#c4232c','#1f7a3a','#f5d76e','#ffffff','#c9a227','#e23d3d'];
+    const cf=$('#champ-confetti');if(cf){cf.innerHTML='';const cols=['#00843d','#1d4ed8','#f59e0b','#dc2626','#ffffff','#38bdf8'];
       for(let i=0;i<80;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cols[i%cols.length];
         p.style.animationDuration=(2.2+Math.random()*1.8)+'s';p.style.animationDelay=(Math.random()*1.2)+'s';p.style.transform=`rotate(${Math.random()*360}deg)`;cf.appendChild(p);}}
     const s=$('#screen-champ');if(!s)return;
+    s.classList.add('world-champ');
     s.classList.remove('leaving');s.hidden=false;
     await new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;s.onclick=null;res();};s.onclick=fin;setTimeout(fin,4500);});
     s.classList.add('leaving');setTimeout(()=>{s.hidden=true;s.classList.remove('leaving');},350);
@@ -537,13 +546,13 @@ setInterval(tick,1000);tick();
 function shareText(){const sq={correct:settings.contrast?'🟧':'🟩',present:settings.contrast?'🟦':'🟨',absent:settings.dark?'⬛':'⬜'};
   const n=state.status==='won'?state.guesses.length:'X';
   if(bonusPlay){const ans=bonusAnswer;const row=g=>((state.scores&&state.scores[state.guesses.indexOf(g)])||(ans?score(g,ans):[])).map(s=>sq[s]||'⬜').join('');
-    return `${NAME} Christmas Bonus ${n}/6${state.hard?'*':''}${username?' — @'+username:''}\n\n`+state.guesses.map(row).join('\n');}
+    return `${NAME} Around the World (${countryLabel()}) ${n}/6${state.hard?'*':''}${username?' — @'+username:''}\n\n`+state.guesses.map(row).join('\n');}
   return `${NAME} ${puzzleNo.toLocaleString()} ${n}/6${state.hard?'*':''}${username?' — @'+username:''}\n\n`+state.guesses.map(g=>score(g,answer).map(s=>sq[s]).join('')).join('\n');}
 async function copy(text){
   try{await navigator.clipboard.writeText(text);return true;}catch(e){}
   try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
 }
-$('#btn-share').onclick=async()=>{if(bonusSeason()&&!todayUnlocked)return toast('Finish the Christmas Bonus Round to share today’s results',2000);const t=shareText();window.__lastShare=t;
+$('#btn-share').onclick=async()=>{if(bonusSeason()&&!todayUnlocked)return toast('Finish today’s Around the World Bonus Round to share today’s results',2000);const t=shareText();window.__lastShare=t;
   if(await copy(t))toast('Copied results to clipboard',2000);
   else if(navigator.share){try{await navigator.share({text:t});}catch(e){}}
   else toast('Share failed',2000);};
@@ -942,7 +951,7 @@ async function loadBoard(){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===boardTab));
   await refreshTodayUnlock();
   const list=$('#board-list'),sub=$('#board-sub');list.innerHTML='<div class="board-empty">Loading…</div>';
-  sub.textContent=boardTab==='tourney'?'Christmas Tournament · bonus points, 1–25 December':boardTab==='today'?`Puzzle #${puzzleNo} · fewest guesses, then earliest finish`:'Most wins, then bonus points, then win %, then avg guesses';
+  sub.textContent=boardTab==='tourney'?'Around the World Tournament · 20 countries, 2–21 January':boardTab==='today'?`Puzzle #${puzzleNo} · fewest guesses, then earliest finish`:'Most wins, then bonus points, then win %, then avg guesses';
   const tab=boardTab;
   try{if(!rotTried)await loadRot();if(tab==='today')await refreshOnline();
     const rows=tab==='tourney'?await rpc('get_tournament_board',{p_limit:50,p_device:deviceId}):tab==='today'?await rpc('get_today_board',{p_puzzle:puzzleNo,p_limit:50,p_device:deviceId}):await rpc('get_alltime_board',{p_limit:50,p_device:deviceId});
@@ -952,7 +961,7 @@ async function loadBoard(){
     const fin=new Set(rows.map(r=>r.username.toLowerCase()));
     const pending=tab==='today'?onlineRows.filter(r=>!fin.has(String(r.username).toLowerCase())):[];
     const liveNow=pending.filter(r=>r.status!=='idle'), idle=pending.filter(r=>r.status==='idle');
-    if(!rows.length&&!pending.length){list.innerHTML='<div class="board-empty">'+(tab==='tourney'?'No tournament points yet. Win a Christmas bonus round to get on the board.':tab==='today'?'No results yet today. Be the first!':'No results yet.')+'</div>';return;}
+    if(!rows.length&&!pending.length){list.innerHTML=tab==='tourney'?tournamentHTML([]):'<div class="board-empty">'+(tab==='today'?'No results yet today. Be the first!':'No results yet.')+'</div>';return;}
     const pendRow=r=>`<div class="brow"><div class="rk">•</div><div class="nm">${avatarHTML(r.username,r.avatar_url)}${nameHTML(r.username,true)}</div><div class="vl">…</div></div>`;
     const liveHtml=(liveNow.length?'<div class="live-h"><span class="on-dot"></span>Playing now</div>'+liveNow.map(pendRow).join(''):'')+(idle.length?'<div class="live-h"><span class="on-dot idle"></span>Started, not finished</div>'+idle.map(pendRow).join(''):'')+((liveNow.length||idle.length)&&rows.length?'<div class="live-h">Finished</div>':'');
     list.innerHTML=liveHtml+(tab==='today'?rows.map(r=>{const mine=r.username.toLowerCase()===me;
@@ -1007,7 +1016,7 @@ async function openDay(n){openModal('day');
   const offerBonusCta=(async()=>{
     if(n!==puzzleNo||state.status==='playing'||!bonusSeason()||!dayBonus)return;
     try{const b=await fetchBonusStatus();
-      if(b&&b.status==='ok'&&!b.played){bonusMeta={year:b.year,day:b.day};dayBonus.hidden=false;setBonusEntry(true);}
+      if(b&&b.status==='ok'&&!b.played){applyCountryTheme(b);dayBonus.hidden=false;setBonusEntry(true);}
     }catch(e){}
   })();
   try{const [d,rows]=await Promise.all([rpc('get_day_start',{p_puzzle:n}),rpc('get_today_board',{p_puzzle:n,p_limit:100,p_device:deviceId})]);
@@ -1094,6 +1103,7 @@ applySettings();restore();renderUser();sizeBoard();showTourneyTabs();
   if(tl)tl.onclick=laterTourneyAnnounce;
   if(mt)mt.addEventListener('click',e=>{if(e.target===mt||e.target.closest('.close'))laterTourneyAnnounce();});
   document.querySelectorAll('.results-lock-play').forEach(btn=>{btn.onclick=playToUnlock;});})();
+if(bonusSeason())fetchBonusStatus().then(st=>{if(st&&st.status==='ok')applyCountryTheme(st);});
 resumeBonusIfNeeded();
 refreshTodayUnlock();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeBonusIfNeeded();});
@@ -1121,7 +1131,7 @@ function renderCal(){
     const h=hist[n];
     if(n===puzzleNo){b.classList.add('today');b.disabled=false;b.setAttribute('aria-label','Play today’s challenge');
       if(h&&todayUnlocked){b.classList.add(h.won?'won':'lost');b.innerHTML+=`<span class="r">${h.won?'✓ '+h.guesses+'/6':'✗ X/6'}</span>`;}
-      else if(h){b.innerHTML+='<span class="r">🎄</span>';}
+      else if(h){b.innerHTML+='<span class="r">🌍</span>';}
       else{b.classList.add('open');b.innerHTML+='<span class="r">PLAY</span>';}
       b.onclick=state.status!=='playing'?()=>openDay(puzzleNo):openGame;}
     else if(n>=1&&n<puzzleNo){b.classList.add('past');b.disabled=false;b.setAttribute('aria-label','View puzzle #'+n);b.onclick=()=>openDay(n);if(h){b.classList.add(h.won?'won':'lost');b.innerHTML+=`<span class="r">${h.won?'✓ '+h.guesses+'/6':'✗'}</span>`;}}

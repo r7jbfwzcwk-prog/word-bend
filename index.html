@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Word Bend">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body class="dark">
 <div class="xmas-snow xmas-snow-global" aria-hidden="true"></div>
@@ -42,9 +42,9 @@
 
   <main>
     <div id="toaster" aria-live="polite"></div>
-    <div id="bonus-banner" class="bonus-banner" hidden role="button" tabindex="0" aria-label="Play the Christmas Bonus Round">
-      <div class="bonus-banner-title">Christmas Bonus Round !!</div>
-      <div class="bonus-banner-sub">🎄 Every answer is a Christmas word 🎄</div>
+    <div id="bonus-banner" class="bonus-banner" hidden role="button" tabindex="0" aria-label="Play the Around the World Bonus Round">
+      <div class="bonus-banner-title" id="bonus-banner-title">🌍 Around the World</div>
+      <div class="bonus-banner-sub" id="bonus-banner-sub">Daily country bonus word</div>
     </div>
     <div id="start-label" class="start-label" hidden></div>
     <div id="board-container"><div id="board"></div></div>
@@ -80,11 +80,11 @@
 </section>
 
 
-<section class="screen win-screen champ-screen" id="screen-champ" aria-label="Christmas Tournament champion" hidden>
+<section class="screen win-screen champ-screen" id="screen-champ" aria-label="Around the World Tournament champion" hidden>
   <div class="confetti" id="champ-confetti" aria-hidden="true"></div>
   <div class="win-inner">
     <div class="win-crown">👑</div>
-    <div class="win-word" id="champ-title">Christmas Tournament Champion</div>
+    <div class="win-word" id="champ-title">Around the World Champion</div>
     <div class="champ-avs" id="champ-avs"></div>
     <div class="champ-names" id="champ-names"></div>
     <div class="win-for" id="champ-for"></div>
@@ -141,7 +141,7 @@
     <div id="board-sub" class="board-sub"></div>
     <div id="board-lock" class="results-lock" hidden>
       <div class="results-lock-card">
-        <div class="results-lock-copy" data-lock-copy>Finish the Christmas Bonus Round to unlock today's results 🎄</div>
+        <div class="results-lock-copy" data-lock-copy>Finish today's Around the World Bonus Round to unlock today's results 🌍</div>
         <button type="button" class="btn-primary results-lock-play">Play the Bonus Round</button>
       </div>
     </div>
@@ -160,13 +160,13 @@
     <div class="day-start" id="day-start"></div>
     <div id="day-lock" class="results-lock" hidden>
       <div class="results-lock-card">
-        <div class="results-lock-copy" data-lock-copy>Finish the Christmas Bonus Round to unlock today's results 🎄</div>
+        <div class="results-lock-copy" data-lock-copy>Finish today's Around the World Bonus Round to unlock today's results 🌍</div>
         <button type="button" class="btn-primary results-lock-play">Play the Bonus Round</button>
       </div>
     </div>
     <div id="day-bonus" class="day-bonus" hidden>
-      <button type="button" class="btn-primary" id="day-bonus-play">Christmas Bonus Round !!</button>
-      <div class="end-bonus-hint">🎄 Every answer is a Christmas word 🎄</div>
+      <button type="button" class="btn-primary" id="day-bonus-play">🌍 Around the World Bonus</button>
+      <div class="end-bonus-hint" id="day-bonus-hint">Guess a 5-letter word associated with today’s country</div>
     </div>
     <div id="day-list" class="board-list"></div>
   </div>
@@ -292,15 +292,15 @@
       </div>
       <div id="end-lock" class="results-lock" hidden>
         <div class="results-lock-card">
-          <div class="results-lock-copy" data-lock-copy>Finish the Christmas Bonus Round to unlock today's results 🎄</div>
+          <div class="results-lock-copy" data-lock-copy>Finish today's Around the World Bonus Round to unlock today's results 🌍</div>
           <button type="button" class="btn-primary results-lock-play">Play the Bonus Round</button>
         </div>
       </div>
       <div id="end-board" class="end-board"><div id="end-board-list" class="board-list"></div><div class="dot-legend" aria-hidden="true"><span class="on-dot"></span>Live now<span class="on-dot idle"></span>Started, not finished</div></div>
     </div>
       <div id="end-bonus" class="end-bonus" hidden>
-        <button type="button" class="btn-primary" id="end-bonus-play">Christmas Bonus Round !!</button>
-        <div id="end-bonus-hint" class="end-bonus-hint">🎄 Every answer is a Christmas word 🎄</div>
+        <button type="button" class="btn-primary" id="end-bonus-play">🌍 Around the World Bonus</button>
+        <div id="end-bonus-hint" class="end-bonus-hint">Guess a 5-letter word associated with today’s country</div>
         <div id="end-bonus-board" hidden></div>
       </div>
     <div id="rot-box" class="rot-box" hidden></div>
@@ -319,8 +319,8 @@
 <div class="overlay" id="modal-bonus" hidden>
   <div class="modal bonus-modal" role="dialog" aria-labelledby="bonus-h">
     <button class="close" aria-label="Close">&times;</button>
-    <h2 id="bonus-h">Christmas Bonus Round !!</h2>
-    <p class="bonus-copy">You’ve finished today’s puzzle. Play a festive bonus word — same rules, a Christmas-themed answer, and it won’t touch your streak or the regular leaderboard.</p>
+    <h2 id="bonus-h">🌍 Around the World Bonus</h2>
+    <p class="bonus-copy" id="bonus-copy">You’ve finished today’s puzzle. Play today’s Around the World bonus word — same rules, associated with today’s featured country, and it won’t touch your daily streak.</p>
     <div class="bonus-actions">
       <button type="button" class="btn-primary" id="bonus-play">Play bonus round</button>
       <button type="button" class="btn-ghost" id="bonus-later">Maybe later</button>
@@ -331,11 +331,10 @@
 <div class="overlay" id="modal-tourney" hidden>
   <div class="modal tourney-modal" role="dialog" aria-labelledby="tourney-h">
     <button class="close" aria-label="Close">&times;</button>
-    <div class="tourney-snow" aria-hidden="true"></div>
-    <div class="tourney-crown" aria-hidden="true">👑</div>
-    <h2 id="tourney-h">The Christmas Tournament is ON!</h2>
-    <p class="tourney-copy">Every day until 25 December there’s a Christmas Bonus Round after the daily word, where every answer is a Christmas-themed word. Bonus wins earn points — 6 for a first-guess win, down to 1 for six guesses.</p>
-    <p class="tourney-copy">Those points count on the leaderboard and the Tournament tab, and the champion is crowned on Christmas Day.</p>
+    <div class="tourney-crown" aria-hidden="true">🌍</div>
+    <h2 id="tourney-h">Around the World Tournament!</h2>
+    <p class="tourney-copy">For 20 days (2–21 January), every day features a new country bonus round after the daily word. Guess a 5-letter English word associated with that day’s country!</p>
+    <p class="tourney-copy">Bonus wins earn points — 6 for a 1-guess win, down to 1 for six guesses. Track standings on the Tournament tab, and the champion will be crowned after Day 20.</p>
     <div class="tourney-actions">
       <button type="button" class="btn-primary" id="tourney-play">Play the Bonus Round</button>
       <button type="button" class="btn-ghost" id="tourney-later">Later</button>
@@ -381,6 +380,6 @@
 </div>
 
 <script src="words.js?v=7"></script>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>
