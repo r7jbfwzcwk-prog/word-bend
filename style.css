@@ -617,23 +617,38 @@ body.dark .bonus-tag{
 }
 
 /* ---- Country flag backgrounds (Around the World) ---- */
-.flag-bg{position:absolute;inset:0;pointer-events:none;background-image:var(--flag-img,none);background-size:cover;background-position:center;background-repeat:no-repeat;display:none}
-.flag-bg::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.70)}
-body.dark .flag-bg::after{background:rgba(18,18,19,.66)}
-.flag-bg-game{z-index:0}
-body.world-bonus.has-flag .flag-bg-game{display:block}
-body.world-bonus.has-flag main>*:not(.flag-bg){position:relative;z-index:1}
+.flag-bg{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden;background:var(--flag-fill,var(--country-p));border-radius:inherit;z-index:0}
+.flag-fill{position:absolute;inset:0;pointer-events:none;filter:blur(14px);transform:scale(1.04);opacity:1}
+.flag-ambient,.flag-art{position:absolute;left:0;top:50%;width:100%;height:auto;aspect-ratio:var(--flag-ratio,3/2);display:block}
+.flag-middle{transform:translateY(-50%)}
+.flag-above,.flag-below{height:calc(50% + 4px);aspect-ratio:auto}
+.flag-above{top:0}
+.flag-below{top:calc(50% - 4px)}
+.flag-art{transform:translateY(-50%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 8%,#000 92%,transparent 100%)}
+.flag-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.92) 0%,rgba(255,255,255,.72) 30%,rgba(255,255,255,.70) 50%,rgba(255,255,255,.72) 70%,rgba(255,255,255,.92) 100%)}
+body.dark .flag-bg::after{background:linear-gradient(to bottom,rgba(18,18,19,.92) 0%,rgba(18,18,19,var(--flag-dim-dark,.66)) 30%,rgba(18,18,19,var(--flag-dim-dark,.66)) 70%,rgba(18,18,19,.92) 100%)}
+body.dark #modal-board .modal.tourney-flag,body.dark #end-panel.tourney-flag{text-shadow:0 1px 2px rgba(0,0,0,.65)}
+#board-container{position:relative}
+body.world-bonus.has-flag #board-container>.flag-bg-game{display:block}
+body.world-bonus.has-flag #board-container>#board{position:relative;z-index:1}
 body.world-bonus.has-flag #board-container{background:transparent}
-.flag-bg-board,.flag-bg-end{z-index:0;border-radius:inherit}
-#modal-board .modal.tourney-flag.has-flag,.modal.tourney-flag{}
 body.has-flag #modal-board .modal.tourney-flag>.flag-bg-board{display:block}
 body.has-flag #end-panel.tourney-flag>.flag-bg-end{display:block}
 #modal-board .modal.tourney-flag>*,#end-panel.tourney-flag>*{position:relative;z-index:1}
 #modal-board .modal.tourney-flag>.flag-bg,#end-panel.tourney-flag>.flag-bg{position:absolute;z-index:0}
 #end-panel{position:relative}
 body.has-flag #modal-board .modal.tourney-flag .board-box,
-body.has-flag #end-panel.tourney-flag .end-board{background:color-mix(in srgb,var(--modal-bg) 62%,transparent);border-color:var(--country-p);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--country-s) 60%,transparent)}
+body.has-flag #end-panel.tourney-flag .end-board{background:color-mix(in srgb,var(--modal-bg) 38%,transparent);border-color:var(--country-p);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--country-s) 60%,transparent)}
+body.has-flag #modal-board .modal.tourney-flag #board-sub{color:var(--text)}
 body.has-flag #modal-board .modal.tourney-flag .brow .rk,
 body.has-flag #end-panel.tourney-flag .brow .rk,
 body.has-flag #modal-board .modal.tourney-flag .board-empty,
-body.has-flag #end-panel.tourney-flag .board-empty{color:var(--text);opacity:.8}
+body.has-flag #end-panel.tourney-flag .board-empty{color:var(--text);opacity:.85}
+
+/* Tournament title layout */
+.tourney-modal h2,#modal-bonus h2{padding:0 24px;text-align:center;line-height:1.2;text-wrap:balance}
+#tourney-h{font-size:26px}
+.champ-screen #champ-title{font-size:30px;line-height:1.2;letter-spacing:.02em;padding:0 12px;text-wrap:balance}
+body.world-tourney .bonus-banner{font-size:18px;padding:8px 12px 9px;line-height:1.25}
+body.world-tourney .bonus-banner-sub{margin-top:3px;white-space:pre-line}
+body.world-tourney .tabs .tab-tourney{white-space:nowrap}

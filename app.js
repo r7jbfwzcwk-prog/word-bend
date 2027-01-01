@@ -4,50 +4,58 @@ let bonusPlay=false;
 const NAME='Word Bend';             // rename the game here (and in index.html <title>/<h1>)
 // Tournament display name. Change ONLY this constant to rename the tournament everywhere
 // (announcement popup, banner, Tournament tab, bonus prompts, lock messages, champion screen, share text).
-const TOURNAMENT_NAME='Around the World';
-const TOURNAMENT_SHORT=/\s+tournament$/i.test(TOURNAMENT_NAME)?'Tournament':TOURNAMENT_NAME;
-// Simplified country flags drawn as inline SVG (viewBox 0 0 60 40). No image downloads.
-const FLAG_SVG=(()=>{
+const TOURNAMENT_NAME='Around the World in 20 Days';
+const TOURNAMENT_SHORT=TOURNAMENT_NAME.length>12?(TOURNAMENT_NAME==='Around the World in 20 Days'?'20 Days':'Tournament'):(/\s+tournament$/i.test(TOURNAMENT_NAME)?'Tournament':TOURNAMENT_NAME);
+// Simplified country flags drawn as inline SVG in each flag's real landscape proportions.
+const FLAG_DATA=(()=>{
   const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
-  const h3=(a,b,c)=>R(0,0,60,13.34,a)+R(0,13.33,60,13.34,b)+R(0,26.66,60,13.34,c);
-  const v3=(a,b,c)=>R(0,0,20,40,a)+R(20,0,20,40,b)+R(40,0,20,40,c);
-  const star=(cx,cy,r,f,rot=-90)=>{let p='';for(let i=0;i<10;i++){const rr=i%2?r*0.382:r,a=(rot+i*36)*Math.PI/180;p+=(i?' ':'')+(cx+rr*Math.cos(a)).toFixed(2)+','+(cy+rr*Math.sin(a)).toFixed(2);}return `<polygon points="${p}" fill="${f}"/>`;};
-  const cross=(f,t)=>R(25,0,10,40,f)+R(0,15,60,10,f);
-  const nordic=(bg,f)=>R(0,0,60,40,bg)+R(16,0,8,40,f)+R(0,16,60,8,f);
-  const union=(x,y,w,h)=>{const s=`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 60 40" preserveAspectRatio="none">`+R(0,0,60,40,'#012169')+
-    `<path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/>`+
-    `<path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>`;return s;};
-  const ring=(cx,cy,r,f,sw)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${f}" stroke-width="${sw}"/>`;
-  const F={
-    'USA':()=>{let s=R(0,0,60,40,'#fff');for(let i=0;i<7;i++)s+=R(0,i*40/13*2,60,40/13,'#B22234');s+=R(0,0,24,40*7/13,'#3C3B6E');
-      for(let r=0;r<4;r++)for(let c=0;c<5;c++)s+=`<circle cx="${2.4+c*4.8+(r%2?2.4:0)-(r%2?1.2:0)}" cy="${2+r*4.6}" r="1" fill="#fff"/>`;return s;},
-    'China':()=>{let s=R(0,0,60,40,'#DE2910')+star(10,10,6,'#FFDE00');[[20,4],[24,8],[24,14],[20,18]].forEach(([x,y])=>s+=star(x,y,2,'#FFDE00'));return s;},
-    'Australia':()=>R(0,0,60,40,'#012169')+union(0,0,30,20)+star(15,30,4.5,'#fff')+star(45,7,3,'#fff')+star(52,17,3,'#fff')+star(45,32,3,'#fff')+star(38,20,3,'#fff')+star(49,24,1.6,'#fff'),
-    'England':()=>R(0,0,60,40,'#fff')+cross('#CE1124'),
-    'France':()=>v3('#0055A4','#fff','#EF4135'),
-    'Japan':()=>R(0,0,60,40,'#fff')+`<circle cx="30" cy="20" r="12" fill="#BC002D"/>`,
-    'Germany':()=>h3('#000','#DD0000','#FFCE00'),
-    'Italy':()=>v3('#009246','#fff','#CE2B37'),
-    'Canada':()=>R(0,0,60,40,'#fff')+R(0,0,15,40,'#D80621')+R(45,0,15,40,'#D80621')+`<path d="M30 6l2 5 4-2-1.5 5 4.5-.5-1.5 3 4 2.5-6 1.5 1 3-5.5-1 .5 6h-2l.5-6-5.5 1 1-3-6-1.5 4-2.5-1.5-3 4.5.5L24 9l4 2z" fill="#D80621"/>`,
-    'Spain':()=>R(0,0,60,40,'#AA151B')+R(0,10,60,20,'#F1BF00'),
-    'India':()=>h3('#FF9933','#fff','#138808')+ring(30,20,4.5,'#000080',1.2)+`<circle cx="30" cy="20" r="1" fill="#000080"/>`,
-    'Mexico':()=>v3('#006847','#fff','#CE1126')+`<ellipse cx="30" cy="20" rx="3.5" ry="4.5" fill="#8B5A2B"/>`,
-    'Brazil':()=>R(0,0,60,40,'#009C3B')+`<polygon points="30,4 56,20 30,36 4,20" fill="#FFDF00"/>`+`<circle cx="30" cy="20" r="8" fill="#002776"/>`+`<path d="M22.5 18.5c5-2 11-1 15 2" stroke="#fff" stroke-width="1.4" fill="none"/>`,
-    'Russia':()=>h3('#fff','#0039A6','#D52B1E'),
-    'New Zealand':()=>R(0,0,60,40,'#012169')+union(0,0,30,20)+star(46,9,3.2,'#C8102E')+`<g stroke="#fff" stroke-width=".8">`+star(46,9,3.6,'none')+`</g>`+star(52,19,3.2,'#C8102E')+star(45,31,3.2,'#C8102E')+star(39,20,2.6,'#C8102E'),
-    'Ireland':()=>v3('#169B62','#fff','#FF883E'),
-    'Greece':()=>{let s=R(0,0,60,40,'#fff');for(let i=0;i<5;i++)s+=R(0,i*8.9,60,4.45,'#0D5EAF');s+=R(0,0,22.2,22.2,'#0D5EAF')+R(8.9,0,4.45,22.2,'#fff')+R(0,8.9,22.2,4.45,'#fff');return s;},
-    'Egypt':()=>h3('#CE1126','#fff','#000')+`<path d="M27 16h6l-1 3 1.5 5h-7l1.5-5z" fill="#C09300"/>`,
-    'South Africa':()=>R(0,0,60,40,'#E03C31')+R(0,20,60,20,'#001489')+R(0,17,60,6,'#fff')+R(0,17.5,60,5,'#007749')+
-      `<polygon points="0,0 26,20 0,40" fill="#fff"/>`+`<polygon points="0,4 21,20 0,36" fill="#FFB81C"/>`+
-      `<polygon points="0,0 26,20 0,40 0,33 17,20 0,7" fill="#000"/>`,
-    'Thailand':()=>R(0,0,60,40,'#A51931')+R(0,6.7,60,26.6,'#fff')+R(0,13.3,60,13.4,'#2D2A4A'),
-  };
-  const out={};
-  for(const k in F)out[k]='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" preserveAspectRatio="none">'+F[k]()+'</svg>';
-  return out;
+  const h=(W,...c)=>{const n=c.length;return c.map((f,i)=>R(0,40*i/n,W,40/n+.05,f)).join('');};
+  const v=(W,...c)=>{const n=c.length;return c.map((f,i)=>R(+(W*i/n).toFixed(2),0,+(W/n+.05).toFixed(2),40,f)).join('');};
+  const star=(cx,cy,r,f,outline='')=>{let p='';for(let i=0;i<10;i++){const rr=i%2?r*.382:r,a=(-90+i*36)*Math.PI/180;p+=(i?' ':'')+(cx+rr*Math.cos(a)).toFixed(2)+','+(cy+rr*Math.sin(a)).toFixed(2);}return `<polygon points="${p}" fill="${f}"${outline?` stroke="${outline}" stroke-width=".7" stroke-linejoin="round"`:''}/>`;};
+  const union=()=>{const x1=40,y1=20;return `<svg x="0" y="0" width="40" height="20" viewBox="0 0 40 20" preserveAspectRatio="none" overflow="hidden">`+R(0,0,x1,y1,'#012169')+
+    `<path d="M0 0L40 20M40 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L40 20M40 0L0 20" stroke="#C8102E" stroke-width="1.6"/>`+
+    `<path d="M20 0V20M0 10H40" stroke="#fff" stroke-width="6.5"/><path d="M20 0V20M0 10H40" stroke="#C8102E" stroke-width="3.6"/></svg>`;};
+  const D={};
+  const add=(name,W,dominant,body)=>{const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' 40" preserveAspectRatio="xMidYMid meet">'+body+'</svg>';D[name]={W,dominant,svg};};
+  {
+    const W=76;let s=R(0,0,W,40,'#fff');
+    for(let i=0;i<13;i+=2)s+=R(0,+(i*40/13).toFixed(3),W,+(40/13).toFixed(3),'#B22234');
+    s+=R(0,0,30.4,+(40*7/13).toFixed(3),'#3C3B6E');
+    for(let r=0;r<9;r++){const n=r%2?5:6;for(let c=0;c<n;c++)s+=star(+((r%2?(c+1)*30.4/6:(c+.5)*30.4/6)).toFixed(2),+((r+1)*40*7/13/10).toFixed(2),1.05,'#fff');}
+    add('USA',W,'#B22234',s);
+  }
+  add('China',60,'#DE2910',R(0,0,60,40,'#DE2910')+star(10,10,6,'#FFDE00')+[[20,4],[24,8],[24,14],[20,18]].map(([x,y])=>star(x,y,2,'#FFDE00')).join(''));
+  add('Australia',80,'#012169',R(0,0,80,40,'#012169')+union()+star(20,30,4.5,'#fff')+star(60,7,3,'#fff')+star(68,16,3,'#fff')+star(60,33,3.2,'#fff')+star(51,18,3,'#fff')+star(60,21,1.7,'#fff'));
+  add('England',60,'#CE1124',R(0,0,60,40,'#fff')+R(26,0,8,40,'#CE1124')+R(0,16,60,8,'#CE1124'));
+  add('France',60,'#0055A4',v(60,'#0055A4','#fff','#EF4135'));
+  add('Japan',60,'#BC002D',R(0,0,60,40,'#fff')+'<circle cx="30" cy="20" r="12" fill="#BC002D"/>');
+  add('Germany',66.67,'#DD0000',h(66.67,'#000','#DD0000','#FFCE00'));
+  add('Italy',60,'#009246',v(60,'#009246','#fff','#CE2B37'));
+  add('Canada',80,'#D80621',R(0,0,80,40,'#fff')+R(0,0,20,40,'#D80621')+R(60,0,20,40,'#D80621')+'<g transform="translate(40 20) scale(1.3) translate(-30 -19)"><path d="M30 6l2 5 4-2-1.5 5 4.5-.5-1.5 3 4 2.5-6 1.5 1 3-5.5-1 .5 6h-2l.5-6-5.5 1 1-3-6-1.5 4-2.5-1.5-3 4.5.5L24 9l4 2z" fill="#D80621"/></g>');
+  add('Spain',60,'#AA151B',R(0,0,60,40,'#AA151B')+R(0,10,60,20,'#F1BF00'));
+  add('India',60,'#FF9933',h(60,'#FF9933','#fff','#138808')+'<circle cx="30" cy="20" r="4.5" fill="none" stroke="#000080" stroke-width="1.2"/><circle cx="30" cy="20" r="1" fill="#000080"/>');
+  add('Mexico',70,'#006847',v(70,'#006847','#fff','#CE1126')+'<ellipse cx="35" cy="20" rx="3.5" ry="4.5" fill="#8B5A2B"/>');
+  add('Brazil',57.14,'#009C3B',R(0,0,57.14,40,'#009C3B')+'<polygon points="28.57,3.5 53.7,20 28.57,36.5 3.4,20" fill="#FFDF00"/><circle cx="28.57" cy="20" r="10" fill="#002776"/><path d="M18.8 18.2c6.5-2.4 13.4-.8 19.3 3.4" stroke="#fff" stroke-width="1.6" fill="none"/>');
+  add('Russia',60,'#0039A6',h(60,'#fff','#0039A6','#D52B1E'));
+  add('New Zealand',80,'#012169',R(0,0,80,40,'#012169')+union()+[[60,8,3.1],[67,17,3.1],[60,32,3.4],[53,19,2.7]].map(([x,y,r])=>star(x,y,r,'#C8102E','#fff')).join(''));
+  add('Ireland',80,'#169B62',v(80,'#169B62','#fff','#FF883E'));
+  {
+    let s=R(0,0,60,40,'#fff');for(let i=0;i<9;i+=2)s+=R(0,+(i*40/9).toFixed(3),60,+(40/9).toFixed(3),'#0D5EAF');
+    s+=R(0,0,22.22,22.22,'#0D5EAF')+R(8.89,0,4.44,22.22,'#fff')+R(0,8.89,22.22,4.44,'#fff');
+    add('Greece',60,'#0D5EAF',s);
+  }
+  add('Egypt',60,'#CE1126',h(60,'#CE1126','#fff','#000')+'<path d="M27 16h6l-1 3 1.5 5h-7l1.5-5z" fill="#C09300"/>');
+  {
+    const y='M-3 -2L27 20 63 20M-3 42L27 20';
+    add('South Africa',60,'#007749',R(0,0,60,20,'#E03C31')+R(0,20,60,20,'#001489')+
+      `<path d="${y}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="miter"/>`+
+      `<path d="${y}" fill="none" stroke="#007749" stroke-width="8" stroke-linejoin="miter"/>`+
+      '<polygon points="0,4 27,20 0,36" fill="#007749"/>'+
+      '<polygon points="0,6 21,20 0,34" fill="#FFB81C"/><polygon points="0,9 16.5,20 0,31" fill="#000"/>');
+  }
+  add('Thailand',60,'#2D2A4A',R(0,0,60,40,'#A51931')+R(0,6.67,60,26.66,'#fff')+R(0,13.33,60,13.34,'#2D2A4A'));
+  return D;
 })();
-function flagDataURI(country){const s=FLAG_SVG[country];return s?`url("data:image/svg+xml,${encodeURIComponent(s)}")`:'none';}
 const EPOCH=Date.UTC(2026,10,13);   // puzzle #1 = 13 Nov 2026 (local date)
 const ANSWERS=window.DF_ANSWERS, VALID=new Set(window.DF_VALID);
 ANSWERS.forEach(w=>VALID.add(w));
@@ -129,16 +137,16 @@ function applyCountryTheme(meta){
   }
   const dayTxt=bonusMeta&&bonusMeta.day?`Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${countryLabel()}`:'🌍 '+TOURNAMENT_NAME;
   const bt=$('#bonus-banner-title'),bs=$('#bonus-banner-sub'),b=$('#bonus-banner');
-  if(bt)bt.textContent=dayTxt;
-  if(bs)bs.textContent=bonusMeta&&bonusMeta.country?`Guess a 5-letter word associated with ${bonusMeta.country}`:'Daily country bonus word';
-  if(b)b.setAttribute('aria-label',`Play ${dayTxt} Bonus Round`);
+  if(bt)bt.textContent='🌍 '+TOURNAMENT_NAME;
+  if(bs)bs.textContent=bonusMeta&&bonusMeta.country?`Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${countryLabel()}`+'\n'+`Guess a 5-letter word associated with ${bonusMeta.country}`:'Daily country bonus word';
+  if(b)b.setAttribute('aria-label',`Play ${dayTxt} in ${TOURNAMENT_NAME}`);
   const bh=$('#bonus-h'),bc=$('#bonus-copy');
-  if(bh)bh.textContent=bonusMeta&&bonusMeta.country?`${countryLabel()} Bonus Round`:'🌍 '+TOURNAMENT_NAME+' Bonus';
-  if(bc&&bonusMeta&&bonusMeta.country)bc.textContent=`Day ${bonusMeta.day} of ${bonusMeta.total_days||20} of the ${TOURNAMENT_NAME} Tournament! Guess a 5-letter English word associated with ${bonusMeta.country} — same rules, and bonus wins earn tournament points without touching your daily streak.`;
+  if(bh)bh.textContent=bonusMeta&&bonusMeta.country?`${countryLabel()} Bonus Round`:'🌍 Bonus Round';
+  if(bc&&bonusMeta&&bonusMeta.country)bc.textContent=`${TOURNAMENT_NAME} — Day ${bonusMeta.day} of ${bonusMeta.total_days||20}. Guess a 5-letter English word associated with ${bonusMeta.country} — same rules, and bonus wins earn tournament points without touching your daily streak.`;
   const ebtn=$('#end-bonus-play'),ehint=$('#end-bonus-hint'),dbtn=$('#day-bonus-play'),dhint=$('#day-bonus-hint');
-  if(ebtn)ebtn.textContent=bonusMeta&&bonusMeta.country?`Play ${dayTxt}`:'🌍 '+TOURNAMENT_NAME+' Bonus';
+  if(ebtn)ebtn.textContent=bonusMeta&&bonusMeta.country?`Play ${dayTxt}`:'🌍 Play the '+TOURNAMENT_NAME+' bonus';
   if(ehint&&bonusMeta&&bonusMeta.country)ehint.textContent=`🌍 Guess a 5-letter word associated with ${bonusMeta.country}`;
-  if(dbtn)dbtn.textContent=bonusMeta&&bonusMeta.country?`Play ${dayTxt}`:'🌍 '+TOURNAMENT_NAME+' Bonus';
+  if(dbtn)dbtn.textContent=bonusMeta&&bonusMeta.country?`Play ${dayTxt}`:'🌍 Play the '+TOURNAMENT_NAME+' bonus';
   if(dhint&&bonusMeta&&bonusMeta.country)dhint.textContent=`🌍 Guess a 5-letter word associated with ${bonusMeta.country}`;
   paintResultsLocks();
   applyFlagBackground();
@@ -148,18 +156,19 @@ document.body.classList.toggle('world-tourney',bonusSeason()||inWorldTourneyTabs
 function applyTournamentName(){
   const N=TOURNAMENT_NAME;
   const set=(sel,txt,attr)=>{const el=$(sel);if(!el)return;if(attr)el.setAttribute(attr,txt);else el.textContent=txt;};
-  set('#bonus-banner','Play the '+N+' Bonus Round','aria-label');
+  set('#bonus-banner','Play today’s bonus round: '+N,'aria-label');
   set('#bonus-banner-title','🌍 '+N);
-  set('#screen-champ',N+' Tournament champion','aria-label');
-  set('#champ-title',N+' Champion');
-  document.querySelectorAll('[data-lock-copy]').forEach(el=>{el.textContent="Finish today's "+N+" Bonus Round to unlock today's results 🌍";});
-  set('#day-bonus-play','🌍 '+N+' Bonus');
-  set('#end-bonus-play','🌍 '+N+' Bonus');
-  set('#bonus-h','🌍 '+N+' Bonus');
-  set('#bonus-copy','You’ve finished today’s puzzle. Play today’s '+N+' bonus word — same rules, associated with today’s featured country, and it won’t touch your daily streak.');
-  set('#tourney-h',N+' Tournament!');
+  set('#screen-champ','Champion of '+N,'aria-label');
+  set('#champ-title',N);
+  document.querySelectorAll('[data-lock-copy]').forEach(el=>{el.textContent="Finish today's bonus round of "+N+" to unlock today's results 🌍";});
+  set('#day-bonus-play','🌍 Play the '+N+' bonus');
+  set('#end-bonus-play','🌍 Play the '+N+' bonus');
+  set('#bonus-h','🌍 Bonus Round');
+  set('#bonus-copy','You’ve finished today’s puzzle. Play today’s bonus round of '+N+' — same rules, with a word associated with today’s featured country. It won’t affect your daily streak.');
+  set('#tourney-h','Welcome to '+N+'!');
+  document.querySelectorAll('.tourney-tab-ref').forEach(el=>{el.textContent=TOURNAMENT_SHORT;});
   set('#tab-tourney',TOURNAMENT_SHORT);set('#end-tab-tourney',TOURNAMENT_SHORT);
-  document.querySelectorAll('#tab-tourney,#end-tab-tourney').forEach(el=>{el.title=N+' Tournament';});
+  document.querySelectorAll('#tab-tourney,#end-tab-tourney').forEach(el=>{el.title=N;el.setAttribute('aria-label',N);});
 }
 function paintTourneyFlag(){
   const end=$('#end-board-list'),board=$('#board-list'),panel=$('#end-panel');
@@ -169,16 +178,30 @@ function paintTourneyFlag(){
 }
 function ensureFlagLayers(){
   const add=(host,cls)=>{if(!host||host.querySelector(':scope > .flag-bg'))return;const f=document.createElement('div');f.className='flag-bg '+cls;f.setAttribute('aria-hidden','true');host.insertBefore(f,host.firstChild);};
-  add($('main'),'flag-bg-game');
+  add($('#board-container'),'flag-bg-game');
   add($('#modal-board .modal'),'flag-bg-board');
   add($('#end-panel'),'flag-bg-end');
 }
 function applyFlagBackground(){
   ensureFlagLayers();
   const c=bonusMeta&&bonusMeta.country;
-  const uri=c?flagDataURI(c):'none';
-  document.documentElement.style.setProperty('--flag-img',uri);
-  document.body.classList.toggle('has-flag',!!c&&uri!=='none');
+  const d=c&&Object.prototype.hasOwnProperty.call(FLAG_DATA,c)?FLAG_DATA[c]:null;
+  if(d){
+    const root=document.documentElement.style;
+    root.setProperty('--flag-ratio',d.W+' / 40');
+    root.setProperty('--flag-fill',d.dominant);
+    const lightFlag=['England','Japan','Canada','Italy','France','Ireland','Russia','India','Mexico','USA'].includes(c);
+    root.setProperty('--flag-dim-dark',lightFlag ? '.76' : '.66');
+  }
+  document.querySelectorAll('.flag-bg').forEach(f=>{
+    const next=d?c:'';
+    if(f.dataset.country===next)return;
+    const art=cls=>d.svg.replace('<svg ','<svg class="'+cls+'" focusable="false" ');
+    const edge=(cls,y)=>art('flag-ambient '+cls).replace('viewBox="0 0 '+d.W+' 40"','viewBox="0 '+y+' '+d.W+' 2"').replace('preserveAspectRatio="xMidYMid meet"','preserveAspectRatio="none"');
+    f.innerHTML=d?'<div class="flag-fill">'+edge('flag-above',0)+edge('flag-below',38)+art('flag-ambient flag-middle')+'</div>'+art('flag-art'):'';
+    f.dataset.country=next;
+  });
+  document.body.classList.toggle('has-flag',!!d);
 }
 applyTournamentName();
 
@@ -378,7 +401,7 @@ function renderBonusEnd(){
   box.hidden=false;
   const local=load(bonusKey(),null);
   const done=local&&local.status&&local.status!=='playing';
-  if(btn){btn.hidden=!!done;btn.textContent=bonusMeta&&bonusMeta.country?`Play Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${countryLabel()}`:'🌍 '+TOURNAMENT_NAME+' Bonus';}
+  if(btn){btn.hidden=!!done;btn.textContent=bonusMeta&&bonusMeta.country?`Play Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${countryLabel()}`:'🌍 Play the '+TOURNAMENT_NAME+' bonus';}
   const hint=$('#end-bonus-hint');if(hint)hint.hidden=!!done;
   if(boardEl){
     if(done){
@@ -422,7 +445,7 @@ async function refreshTodayUnlock(){
   paintResultsLocks();
   return todayUnlocked;
 }
-function lockCopy(){return state.status==='playing'?'Finish today’s puzzle to unlock today’s results 🌍':`Finish today’s ${bonusMeta&&bonusMeta.country?countryLabel():TOURNAMENT_NAME} Bonus Round to unlock today’s results 🌍`;}
+function lockCopy(){return state.status==='playing'?'Finish today’s puzzle to unlock today’s results 🌍':`Finish today’s bonus round of ${TOURNAMENT_NAME}${bonusMeta&&bonusMeta.country?' ('+countryLabel()+')':''} to unlock today’s results 🌍`;}
 function lockBtnLabel(){return state.status==='playing'?'Play today’s puzzle':'Play the Bonus Round';}
 function playToUnlock(){closeModals();if(state.status==='playing'){openGame();return;}enterBonus(false);}
 function paintResultsLocks(){
@@ -450,7 +473,7 @@ function bonusMark(pts){pts=+pts||0;if(pts<=0)return '';
   return `<span class="bonus-tag" title="Includes bonus tournament points"><span class="cane" aria-hidden="true">🌍</span>+${pts} bonus</span>`;}
 function tournamentHTML(rows){const me=(username||'').toLowerCase();
   const stop=bonusMeta&&bonusMeta.country?`<div class="tourney-stop-pill">Day ${bonusMeta.day} of ${bonusMeta.total_days||20} · ${esc(countryLabel())}</div>`:'';
-  if(!rows.length)return stop+'<div class="board-empty">No tournament points yet. Win an '+TOURNAMENT_NAME+' bonus round to get on the board.</div>';
+  if(!rows.length)return stop+'<div class="board-empty">No tournament points yet. Win a bonus round of '+TOURNAMENT_NAME+' to get on the board.</div>';
   return stop+rows.map(r=>{const mine=r.username&&r.username.toLowerCase()===me;
     return `<div class="brow${mine?' me':''}"><div class="rk">${r.rank}</div><div class="nm">${avatarHTML(r.username,r.avatar_url,20)}${nameHTML(r.username,false)}</div><div class="vl">${r.points} pts<span class="bonus-tag"><span class="cane" aria-hidden="true">🌍</span>bonus</span><small>${r.wins} bonus ${r.wins===1?'win':'wins'} · ${r.played} played</small></div></div>`;}).join('');}
 
@@ -460,8 +483,8 @@ async function maybeChampion(){
     const r=await rpc('get_tournament_champion',{p_preview:champPreview()});
     if(!r||r.status!=='show'||!Array.isArray(r.champions)||!r.champions.length)return;
     const tied=!!r.tied||r.champions.length>1;
-    $('#champ-title').textContent=tied?TOURNAMENT_NAME+' Champions':TOURNAMENT_NAME+' Champion';
-    $('#champ-for').textContent=tied?'Joint winners of the 2–21 January '+TOURNAMENT_NAME+' tournament':'Winner of the 2–21 January '+TOURNAMENT_NAME+' tournament';
+    $('#champ-title').textContent=TOURNAMENT_NAME;
+    $('#champ-for').textContent=tied?'Joint champions, 2–21 January':'Tournament champion, 2–21 January';
     $('#champ-score').textContent=r.points+' pt'+(r.points===1?'':'s');
     const av=$('#champ-avs');av.innerHTML='';
     const names=$('#champ-names');names.innerHTML='';
@@ -650,13 +673,13 @@ setInterval(tick,1000);tick();
 function shareText(){const sq={correct:settings.contrast?'🟧':'🟩',present:settings.contrast?'🟦':'🟨',absent:settings.dark?'⬛':'⬜'};
   const n=state.status==='won'?state.guesses.length:'X';
   if(bonusPlay){const ans=bonusAnswer;const row=g=>((state.scores&&state.scores[state.guesses.indexOf(g)])||(ans?score(g,ans):[])).map(s=>sq[s]||'⬜').join('');
-    return `${NAME} ${TOURNAMENT_NAME} (${countryLabel()}) ${n}/6${state.hard?'*':''}${username?' — @'+username:''}\n\n`+state.guesses.map(row).join('\n');}
+    return `${NAME} — ${TOURNAMENT_NAME} (${countryLabel()}) ${n}/6${state.hard?'*':''}${username?' — @'+username:''}\n\n`+state.guesses.map(row).join('\n');}
   return `${NAME} ${puzzleNo.toLocaleString()} ${n}/6${state.hard?'*':''}${username?' — @'+username:''}\n\n`+state.guesses.map(g=>score(g,answer).map(s=>sq[s]).join('')).join('\n');}
 async function copy(text){
   try{await navigator.clipboard.writeText(text);return true;}catch(e){}
   try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}
 }
-$('#btn-share').onclick=async()=>{if(bonusSeason()&&!todayUnlocked)return toast('Finish today’s '+TOURNAMENT_NAME+' Bonus Round to share today’s results',2000);const t=shareText();window.__lastShare=t;
+$('#btn-share').onclick=async()=>{if(bonusSeason()&&!todayUnlocked)return toast('Finish today’s bonus round of '+TOURNAMENT_NAME+' to share today’s results',2000);const t=shareText();window.__lastShare=t;
   if(await copy(t))toast('Copied results to clipboard',2000);
   else if(navigator.share){try{await navigator.share({text:t});}catch(e){}}
   else toast('Share failed',2000);};
@@ -1055,7 +1078,7 @@ async function loadBoard(){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===boardTab));
   await refreshTodayUnlock();
   const list=$('#board-list'),sub=$('#board-sub');list.innerHTML='<div class="board-empty">Loading…</div>';
-  sub.textContent=boardTab==='tourney'?TOURNAMENT_NAME+' Tournament · 20 countries, 2–21 January':boardTab==='today'?`Puzzle #${puzzleNo} · fewest guesses, then earliest finish`:'Most wins, then bonus points, then win %, then avg guesses';
+  sub.textContent=boardTab==='tourney'?TOURNAMENT_NAME+' · 20 countries, 2–21 January':boardTab==='today'?`Puzzle #${puzzleNo} · fewest guesses, then earliest finish`:'Most wins, then bonus points, then win %, then avg guesses';
   const tab=boardTab;
   try{if(!rotTried)await loadRot();if(tab==='today')await refreshOnline();
     const rows=tab==='tourney'?await rpc('get_tournament_board',{p_limit:50,p_device:deviceId}):tab==='today'?await rpc('get_today_board',{p_puzzle:puzzleNo,p_limit:50,p_device:deviceId}):await rpc('get_alltime_board',{p_limit:50,p_device:deviceId});
