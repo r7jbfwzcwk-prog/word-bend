@@ -136,7 +136,7 @@
     <div class="tabs" role="tablist">
       <button class="tab active" data-tab="today" role="tab">Today</button>
       <button class="tab" data-tab="all" role="tab">All time</button>
-      <button class="tab" data-tab="tourney" role="tab" id="tab-tourney" hidden>20 Days</button>
+      <button class="tab" data-tab="tourney" role="tab" id="tab-tourney" hidden>Tournament</button>
     </div>
     <div id="board-sub" class="board-sub"></div>
     <div id="board-lock" class="results-lock" hidden>
@@ -284,7 +284,7 @@
       <div class="end-tabs" role="tablist">
         <button type="button" class="end-tab active" data-endtab="all" role="tab" aria-selected="true">All-time</button>
         <button type="button" class="end-tab" data-endtab="today" role="tab" aria-selected="false">Daily</button>
-        <button type="button" class="end-tab end-tab-tourney" data-endtab="tourney" role="tab" aria-selected="false" id="end-tab-tourney" hidden>20 Days</button>
+        <button type="button" class="end-tab end-tab-tourney" data-endtab="tourney" role="tab" aria-selected="false" id="end-tab-tourney" hidden>Tournament</button>
       </div>
       <div id="end-pick" class="end-pick" hidden>
         <div class="end-pick-h">🎉 It’s your turn to pick tomorrow’s word</div>
@@ -334,7 +334,7 @@
     <div class="tourney-crown" aria-hidden="true">🌍</div>
     <h2 id="tourney-h">Welcome to Around the World in 20 Days!</h2>
     <p class="tourney-copy">For 20 days (2–21 January), every day features a new country bonus round after the daily word. Guess a 5-letter English word associated with that day’s country!</p>
-    <p class="tourney-copy">Bonus wins earn points — 6 for a 1-guess win, down to 1 for six guesses. Track standings on the <span class="tourney-tab-ref">20 Days</span> tab, and the champion will be crowned after Day 20.</p>
+    <p class="tourney-copy">Bonus wins earn points — 6 for a 1-guess win, down to 1 for six guesses. Track standings on the <span class="tourney-tab-ref">Tournament</span> tab, and the champion will be crowned after Day 20.</p>
     <div class="tourney-actions">
       <button type="button" class="btn-primary" id="tourney-play">Play the Bonus Round</button>
       <button type="button" class="btn-ghost" id="tourney-later">Later</button>
@@ -380,6 +380,6 @@
 </div>
 
 <script src="words.js?v=7"></script>
-<script src="app.js?v=35"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>

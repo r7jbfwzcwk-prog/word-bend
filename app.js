@@ -5,7 +5,7 @@ const NAME='Word Bend';             // rename the game here (and in index.html <
 // Tournament display name. Change ONLY this constant to rename the tournament everywhere
 // (announcement popup, banner, Tournament tab, bonus prompts, lock messages, champion screen, share text).
 const TOURNAMENT_NAME='Around the World in 20 Days';
-const TOURNAMENT_SHORT=TOURNAMENT_NAME.length>12?(TOURNAMENT_NAME==='Around the World in 20 Days'?'20 Days':'Tournament'):(/\s+tournament$/i.test(TOURNAMENT_NAME)?'Tournament':TOURNAMENT_NAME);
+const TOURNAMENT_SHORT='Tournament';
 // Simplified country flags drawn as inline SVG in each flag's real landscape proportions.
 const FLAG_DATA=(()=>{
   const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
