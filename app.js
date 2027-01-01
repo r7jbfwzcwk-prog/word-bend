@@ -96,8 +96,10 @@ function score(guess,ans){
 }
 const ORD=['1st','2nd','3rd','4th','5th'];
 function hardModeError(guess){
-  for(const g of state.guesses){
-    const r=score(g,answer);
+  for(let gi=0;gi<state.guesses.length;gi++){
+    const g=state.guesses[gi];
+    const r=bonusPlay?((state.scores||[])[gi]):score(g,answer);
+    if(!r||r.length!==5)continue;
     for(let i=0;i<5;i++) if(r[i]==='correct'&&guess[i]!==g[i]) return ORD[i]+' letter must be '+g[i].toUpperCase();
     const need={};for(let i=0;i<5;i++) if(r[i]!=='absent') need[g[i]]=(need[g[i]]||0)+1;
     for(const ch in need){const have=guess.split('').filter(c=>c===ch).length;if(have<need[ch])return 'Guess must contain '+ch.toUpperCase();}
