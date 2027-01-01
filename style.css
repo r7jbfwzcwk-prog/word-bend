@@ -615,3 +615,25 @@ body.dark .bonus-tag{
 .world-champ{
   background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--country-p) 55%,#0f172a) 0%,#0b1120 72%);
 }
+
+/* ---- Country flag backgrounds (Around the World) ---- */
+.flag-bg{position:absolute;inset:0;pointer-events:none;background-image:var(--flag-img,none);background-size:cover;background-position:center;background-repeat:no-repeat;display:none}
+.flag-bg::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.70)}
+body.dark .flag-bg::after{background:rgba(18,18,19,.66)}
+.flag-bg-game{z-index:0}
+body.world-bonus.has-flag .flag-bg-game{display:block}
+body.world-bonus.has-flag main>*:not(.flag-bg){position:relative;z-index:1}
+body.world-bonus.has-flag #board-container{background:transparent}
+.flag-bg-board,.flag-bg-end{z-index:0;border-radius:inherit}
+#modal-board .modal.tourney-flag.has-flag,.modal.tourney-flag{}
+body.has-flag #modal-board .modal.tourney-flag>.flag-bg-board{display:block}
+body.has-flag #end-panel.tourney-flag>.flag-bg-end{display:block}
+#modal-board .modal.tourney-flag>*,#end-panel.tourney-flag>*{position:relative;z-index:1}
+#modal-board .modal.tourney-flag>.flag-bg,#end-panel.tourney-flag>.flag-bg{position:absolute;z-index:0}
+#end-panel{position:relative}
+body.has-flag #modal-board .modal.tourney-flag .board-box,
+body.has-flag #end-panel.tourney-flag .end-board{background:color-mix(in srgb,var(--modal-bg) 62%,transparent);border-color:var(--country-p);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--country-s) 60%,transparent)}
+body.has-flag #modal-board .modal.tourney-flag .brow .rk,
+body.has-flag #end-panel.tourney-flag .brow .rk,
+body.has-flag #modal-board .modal.tourney-flag .board-empty,
+body.has-flag #end-panel.tourney-flag .board-empty{color:var(--text);opacity:.8}
